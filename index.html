@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a13"><title>My Budget — Votre banque personnelle</title>
+<link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#"><span class="bank-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11 16 4l13 7H3Zm2 3h3v10H5zm7 0h3v10h-3zm7 0h3v10h-3zm7 0h3v10h-3zM3 26h26v3H3z" fill="currentColor"/></svg></span><span>My Budget</span></a>
+  <div class="nav-label" data-i18n="overview">APERÇU</div>
+  <nav>
+    <button class="nav-item active" data-section="dashboard"><span>▦</span><b data-i18n="dashboard">Tableau de bord</b></button>
+    <button class="nav-item" data-section="transactions"><span>⇄</span><b data-i18n="transactions">Transactions</b></button>
+    <button class="nav-item" data-section="analytics"><span>◔</span><b data-i18n="analytics">Statistiques</b></button>
+    <button class="nav-item" data-section="goals"><span>◎</span><b data-i18n="goals">Objectifs d’épargne</b></button>
+  </nav>
+  <div class="nav-label finance-label" data-i18n="manage">GESTION</div>
+  <nav><button class="nav-item" id="addNav"><span>＋</span><b data-i18n="addOperation">Ajouter une opération</b></button></nav>
+  <div class="sidebar-bottom">
+    <div class="mini-card"><span class="mini-icon">✦</span><div><b data-i18n="tip">Conseil</b><p data-i18n="tipText">Notez vos opérations pour suivre votre budget.</p></div></div>
+    <button class="nav-item" id="themeToggle"><span id="themeIcon">☼</span><b data-i18n="theme">Mode clair</b></button>
+  </div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <button class="mobile-menu" id="menuToggle">☰</button>
+  <div><p class="eyebrow" data-i18n="personalSpace">VOTRE ESPACE FINANCIER</p><h1><span data-i18n="hello">Bonjour !</span> 👋</h1><div class="live-time"><span id="liveDate"></span><span class="time-dot">•</span><strong id="liveClock"></strong></div></div>
+  <div class="top-actions"><select id="languageSelect" aria-label="Language"><option value="fr">FR</option><option value="en">EN</option><option value="ar">ع</option></select><span class="currency-pill">MAD · DH</span><button class="icon-btn" id="quickAdd">＋</button><div class="avatar">MB</div></div>
+</header>
+
+<section class="page-section visible" id="dashboard">
+ <div class="section-heading"><div><h2 data-i18n="overviewTitle">Vue d’ensemble</h2><p data-i18n="overviewSub">Votre situation financière en un coup d’œil.</p></div><button class="primary-btn" id="addTop">＋ <span data-i18n="newOperation">Nouvelle opération</span></button></div>
+ <div class="stats-grid">
+  <article class="stat-card highlight"><div class="stat-top"><span data-i18n="balance">Solde disponible</span><span>◈</span></div><strong id="balanceValue">0 DH</strong><small data-i18n="balanceHint">Revenus moins dépenses</small></article>
+  <article class="stat-card"><div class="stat-top"><span data-i18n="income">Revenus du mois</span><span class="stat-icon green">↗</span></div><strong id="incomeValue">0 DH</strong><small data-i18n="incomeHint">Total des entrées</small></article>
+  <article class="stat-card"><div class="stat-top"><span data-i18n="expenses">Dépenses du mois</span><span class="stat-icon pink">↘</span></div><strong id="expenseValue">0 DH</strong><small data-i18n="expenseHint">Total des sorties</small></article>
+  <article class="stat-card"><div class="stat-top"><span data-i18n="savingRate">Taux d’épargne</span><span class="stat-icon yellow">％</span></div><strong id="savingValue">0%</strong><small data-i18n="savingHint">Part des revenus économisée</small></article>
+ </div>
+ <div class="content-grid">
+  <article class="panel chart-panel"><div class="panel-heading"><div><h3 data-i18n="cashFlow">Flux de trésorerie</h3><p data-i18n="cashFlowSub">Revenus et dépenses — 6 derniers mois</p></div><div class="legend"><span><i class="dot income-dot"></i><span data-i18n="income">Revenus</span></span><span><i class="dot expense-dot"></i><span data-i18n="expenses">Dépenses</span></span></div></div><div class="chart-wrap"><canvas id="cashChart"></canvas></div></article>
+  <article class="panel category-panel"><div class="panel-heading"><div><h3 data-i18n="spending">Répartition des dépenses</h3><p data-i18n="byCategory">Par catégorie, ce mois-ci</p></div></div><div class="donut-wrap"><canvas id="categoryChart"></canvas><div class="donut-center"><b id="donutTotal">0 DH</b><span data-i18n="expenses">Dépenses</span></div></div><div id="categoryLegend" class="category-legend"><div class="empty-state" data-i18n="noExpense">Aucune dépense enregistrée.</div></div></article>
+ </div>
+ <div class="bottom-grid">
+  <article class="panel"><div class="panel-heading"><div><h3 data-i18n="recent">Transactions récentes</h3><p data-i18n="lastOperations">Vos dernières opérations</p></div><button class="text-btn" data-goto="transactions" data-i18n="seeAll">Tout voir →</button></div><div id="recentTransactions" class="transaction-list"><div class="empty-state" data-i18n="noTransactions">Aucune opération. Ajoutez votre première transaction.</div></div></article>
+  <article class="panel"><div class="panel-heading"><div><h3 data-i18n="calendar">Calendrier d’épargne</h3><p data-i18n="calendarSub">Cliquez sur un jour pour planifier une épargne.</p></div></div>
+   <div class="calendar-head"><button id="prevMonth" class="cal-nav">‹</button><strong id="monthLabel"></strong><button id="nextMonth" class="cal-nav">›</button></div>
+   <div class="calendar-grid" id="calendarWeekdays"></div><div class="calendar-grid days-grid" id="calendarDays"></div>
+   <div class="calendar-note"><span class="calendar-dot"></span><span data-i18n="plannedNote">Les jours avec un montant ont une épargne planifiée.</span></div>
+  </article>
+ </div>
+</section>
+
+<section class="page-section" id="transactions"><div class="section-heading"><div><h2 data-i18n="transactions">Transactions</h2><p data-i18n="manageTransactions">Gérez vos revenus et dépenses.</p></div><button class="primary-btn" id="addTransactions">＋ <span data-i18n="add">Ajouter</span></button></div><article class="panel"><div class="toolbar"><input id="searchTransactions" type="search" placeholder="Rechercher..." data-i18n-placeholder="search"><select id="filterType"><option value="all" data-i18n="all">Toutes les opérations</option><option value="income" data-i18n="income">Revenus</option><option value="expense" data-i18n="expenses">Dépenses</option></select></div><div id="allTransactions" class="transaction-list"></div></article></section>
+<section class="page-section" id="analytics"><div class="section-heading"><div><h2 data-i18n="analytics">Statistiques</h2><p data-i18n="analyticsSub">Analysez vos entrées et sorties.</p></div></div><div class="stats-grid compact-stats"><article class="stat-card"><span data-i18n="income">Revenus</span><strong id="analyticsIncome">0 DH</strong></article><article class="stat-card"><span data-i18n="expenses">Dépenses</span><strong id="analyticsExpense">0 DH</strong></article><article class="stat-card"><span data-i18n="difference">Différence</span><strong id="analyticsDifference">0 DH</strong></article></div><article class="panel"><div class="panel-heading"><div><h3 data-i18n="monthlyEvolution">Évolution mensuelle</h3><p data-i18n="chartHint">Comparaison selon vos opérations enregistrées.</p></div></div><div class="chart-wrap large-chart"><canvas id="analyticsChart"></canvas></div></article></section>
+<section class="page-section" id="goals"><div class="section-heading"><div><h2 data-i18n="goals">Objectifs d’épargne</h2><p data-i18n="goalsSub">Suivez vos projets d’épargne.</p></div><button class="primary-btn" id="addGoal">＋ <span data-i18n="newGoal">Nouvel objectif</span></button></div><div id="allGoals" class="goals-grid"></div></section>
+<footer>My Budget <span>•</span> <span data-i18n="footer">Tous les montants sont en dirhams marocains (DH).</span></footer>
+</main></div>
+
+<dialog id="transactionDialog" class="modal"><form id="transactionForm" method="dialog"><div class="modal-head"><div><h2 data-i18n="newOperation">Nouvelle opération</h2><p data-i18n="transactionSub">Ajoutez un revenu ou une dépense.</p></div><button type="button" class="close-btn" data-close="transactionDialog">×</button></div><label><span data-i18n="type">Type</span><select id="transactionType"><option value="expense" data-i18n="expenses">Dépense</option><option value="income" data-i18n="income">Revenu</option></select></label><label><span data-i18n="description">Description</span><input id="transactionName" required maxlength="50" placeholder="Ex. Courses..." /></label><div class="form-row"><label><span data-i18n="amount">Montant (DH)</span><input id="transactionAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label><label><span data-i18n="category">Catégorie</span><select id="transactionCategory"><option>Alimentation</option><option>Transport</option><option>Études</option><option>Loisirs</option><option>Logement</option><option>Santé</option><option>Autre</option><option>Revenu</option></select></label></div><label><span data-i18n="date">Date</span><input id="transactionDate" type="date" required></label><div class="modal-actions"><button type="button" class="secondary-btn" data-close="transactionDialog" data-i18n="cancel">Annuler</button><button class="primary-btn" type="submit" data-i18n="save">Enregistrer</button></div></form></dialog>
+<dialog id="goalDialog" class="modal"><form id="goalForm" method="dialog"><div class="modal-head"><div><h2 data-i18n="newGoal">Nouvel objectif</h2><p data-i18n="goalSub">Définissez un objectif à atteindre.</p></div><button type="button" class="close-btn" data-close="goalDialog">×</button></div><label><span data-i18n="goalName">Nom de l’objectif</span><input id="goalName" required maxlength="40"></label><div class="form-row"><label><span data-i18n="target">Montant cible (DH)</span><input id="goalTarget" type="number" min="1" required></label><label><span data-i18n="alreadySaved">Déjà économisé (DH)</span><input id="goalSaved" type="number" min="0" value="0"></label></div><div class="modal-actions"><button type="button" class="secondary-btn" data-close="goalDialog" data-i18n="cancel">Annuler</button><button class="primary-btn" type="submit" data-i18n="create">Créer</button></div></form></dialog>
+<dialog id="savingDialog" class="modal"><form id="savingForm" method="dialog"><div class="modal-head"><div><h2 data-i18n="planSaving">Planifier une épargne</h2><p id="selectedDayLabel"></p></div><button type="button" class="close-btn" data-close="savingDialog">×</button></div><label><span data-i18n="savingAmount">Combien souhaitez-vous économiser ? (DH)</span><input id="savingAmount" type="number" min="0" step="0.01" required placeholder="Ex. 50"></label><div class="modal-actions"><button type="button" class="secondary-btn" id="removeSaving" data-i18n="removePlan">Supprimer le montant</button><button class="primary-btn" type="submit" data-i18n="save">Enregistrer</button></div></form></dialog>
+<script src="script.js"></script>
+</body></html>
